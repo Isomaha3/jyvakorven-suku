@@ -1,0 +1,31 @@
+# Ajaa sukutietojen tarkistukset jokaisesta pull requestista ja main-haaran päivityksestä.
+# Ei muuta mitään. Ajo epäonnistuu, jos index.html:ssä on rikkinäisiä viitteitä
+# tai julkinen versio paljastaa elossa olevien tietoja.
+name: Sukutietojen tarkistus
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tarkistus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Johdonmukaisuustarkistus
+        run: python3 tarkista_tiedot.py index.html
+      - name: Yksityisyystarkistus
+        run: |
+          if [ -f tarkista_yksityisyys.py ]; then
+            python3 tarkista_yksityisyys.py index.html
+          else
+            echo "tarkista_yksityisyys.py puuttuu (tulee PR 5:ssä), ohitetaan"
+          fi
